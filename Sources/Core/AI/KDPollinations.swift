@@ -65,7 +65,7 @@ final class KDPollinationsClient {
         request.httpMethod = "POST"
         request.timeoutInterval = 90
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        applyAuth(to: request)
+        applyAuth(to: &request)
         let payload: [String: Any] = [
             "model": config.textModel,
             "messages": messages.map { ["role": $0.role, "content": $0.content] },
@@ -103,7 +103,7 @@ final class KDPollinationsClient {
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 90
-        applyAuth(to: request)
+        applyAuth(to: &request)
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw Self.statusError(response, data)
@@ -117,7 +117,7 @@ final class KDPollinationsClient {
     func listTextModels() async throws -> [String] {
         var request = URLRequest(url: URL(string: "https://text.pollinations.ai/models")!)
         request.timeoutInterval = 30
-        applyAuth(to: request)
+        applyAuth(to: &request)
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw Self.statusError(response, data)
@@ -153,7 +153,7 @@ final class KDPollinationsClient {
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 180
-        applyAuth(to: request)
+        applyAuth(to: &request)
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw Self.statusError(response, data)
@@ -166,7 +166,7 @@ final class KDPollinationsClient {
 
     // MARK: - Helpers
 
-    private func applyAuth(to request: URLRequest) {
+    private func applyAuth(to request: inout URLRequest) {
         guard !config.token.isEmpty else { return }
         request.setValue("Bearer \(config.token)", forHTTPHeaderField: "Authorization")
     }

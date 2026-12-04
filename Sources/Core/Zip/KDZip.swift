@@ -86,7 +86,7 @@ public final class KDZipReader {
         if !dir.path.isEmpty {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        try data.write(to: destinationURL, atomically: true)
+        try data.write(to: destinationURL, options: .atomic)
     }
 
     public func extractAll(to directory: URL, progress: (@Sendable (Double) -> Void)? = nil) throws {

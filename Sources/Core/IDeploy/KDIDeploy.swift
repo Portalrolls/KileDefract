@@ -90,7 +90,7 @@ enum KDIDeploy {
         progress?("Resolving icon")
         do {
             if let iconData = try analyzer.extractIconData() {
-                try iconData.write(to: folder.appendingPathComponent("AppIcon.png"), atomically: true)
+                try iconData.write(to: folder.appendingPathComponent("AppIcon.png"), options: .atomic)
             } else {
                 warnings.append("No launcher icon found in the APK.")
             }
@@ -98,19 +98,19 @@ enum KDIDeploy {
             warnings.append("Icon extraction failed: \(error.localizedDescription)")
         }
 
-        progress("Writing Info.plist")
+        progress?("Writing Info.plist")
         let plist = Self.generateInfoPlist(info: info)
         do {
             let plistData = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-            try plistData.write(to: folder.appendingPathComponent("Info.plist"), atomically: true)
+            try plistData.write(to: folder.appendingPathComponent("Info.plist"), options: .atomic)
         } catch {
             throw KDIDeployError.exportFailed(error.localizedDescription)
         }
 
         let notes = Self.notesText(info: info)
-        try notes.write(to: folder.appendingPathComponent("NOTES.txt"), atomically: true, encoding: .utf8)
+        try Data(notes.utf8).write(to: folder.appendingPathComponent("NOTES.txt"), options: .atomic)
 
-        progress("Packaging")
+        progress?("Packaging")
         let zipURL = destinationRoot.appendingPathComponent(folderName + ".zip")
         try? FileManager.default.removeItem(at: zipURL)
         do {

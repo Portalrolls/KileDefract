@@ -49,7 +49,7 @@ final class KDLibrary: ObservableObject {
 
     private func save() {
         if let data = try? JSONEncoder().encode(apps) {
-            try? data.write(to: manifestURL, atomically: true)
+            try? data.write(to: manifestURL, options: .atomic)
         }
     }
 
