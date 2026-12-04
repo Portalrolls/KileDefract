@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 swiftc \
   -I Sources/Core/Zip/include \
+  -lz \
   Sources/Core/Zip/KDZip.swift \
   Sources/Core/Zip/KDZipWriter.swift \
   Sources/Core/MachO/KDMachO.swift \
