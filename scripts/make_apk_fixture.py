@@ -129,9 +129,9 @@ def end_element(name_idx):
 def build_axml():
     elements = []
     elements.append(start_element(0, [
-        attribute(1, None, "string", "com.example.demo", 2),   # package
-        attribute(3, None, "int", 7, None),                    # versionCode
-        attribute(4, None, "string", "1.0", 17),               # versionName
+        attribute(1, None, "string", "com.example.demo", 2),   # package (no namespace)
+        attribute(3, NS_ANDROID, "int", 7, None),              # android:versionCode
+        attribute(4, NS_ANDROID, "string", "1.0", 17),         # android:versionName
     ]))
     elements.append(start_element(20, [
         attribute(21, NS_ANDROID, "int", 21, None),            # minSdkVersion

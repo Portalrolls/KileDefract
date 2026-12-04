@@ -71,15 +71,32 @@ func kdRunZipTests() -> Int {
         let underFrameworks = reader.entriesUnder(prefix: "Payload/App.app/Frameworks/")
         check("entriesUnder excludes directories", underFrameworks.isEmpty)
 
-        // 6: deflate entry built by hand.
+        // 6: deflate entry built by hand. ZIP method 8 stores RAW deflate
+        // (no zlib header/adler), so compress with deflateInit2_(-15).
         let original = Data(String(repeating: "hello hello hello hello ", count: 50).utf8)
         let originalBytes = [UInt8](original)
         var compressed = [UInt8](repeating: 0, count: originalBytes.count + 256)
         var compressedLen = uLong(compressed.count)
-        let compressStatus = originalBytes.withUnsafeBufferPointer { src in
-            compress2(&compressed, &compressedLen, src.baseAddress, uLong(originalBytes.count), 9)
+        let compressStatus = compressed.withUnsafeMutableBufferPointer { dest in
+            originalBytes.withUnsafeBufferPointer { src in
+                var stream = z_stream()
+                stream.zalloc = nil
+                stream.zfree = nil
+                stream.opaque = nil
+                guard deflateInit2_(&stream, 9, Z_DEFLATED, Int32(-15), 8, Z_DEFAULT_STRATEGY, zlibVersion(), Int32(MemoryLayout<z_stream>.stride)) == Z_OK else {
+                    return Int32(Z_MEM_ERROR)
+                }
+                stream.next_in = UnsafeMutablePointer(mutating: src.baseAddress)
+                stream.avail_in = UInt32(originalBytes.count)
+                stream.next_out = dest.baseAddress
+                stream.avail_out = UInt32(dest.count)
+                let status = deflate(&stream, Z_FINISH)
+                deflateEnd(&stream)
+                compressedLen = uLong(dest.count - Int(stream.avail_out))
+                return status
+            }
         }
-        check("zlib compress2 status", compressStatus == Z_OK && compressedLen > 0)
+        check("raw deflate status", compressStatus == Z_STREAM_END && compressedLen > 0)
         compressed = Array(compressed.prefix(Int(compressedLen)))
 
         var zipBytes: [UInt8] = []
