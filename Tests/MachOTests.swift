@@ -134,8 +134,9 @@ func kdRunMachOTests() -> Int {
         let fatPatched = try KDMachO.replaceDylibPath(data: fatData, old: "@rpath/Bar.framework/Bar", new: "@rpath/Bar.framework/X")
         check("fat patch keeps length", fatPatched.count == fatData.count)
         let patchedSlices = try KDMachO.slices(in: fatPatched)
-        let bothPatched = try KDMachO.dylibPaths(in: fatPatched, slice: patchedSlices[0]) == ["@rpath/Bar.framework/X"]
-            && try KDMachO.dylibPaths(in: fatPatched, slice: patchedSlices[1]) == ["@rpath/Bar.framework/X"]
+        let patchedFirst = try KDMachO.dylibPaths(in: fatPatched, slice: patchedSlices[0])
+        let patchedSecond = try KDMachO.dylibPaths(in: fatPatched, slice: patchedSlices[1])
+        let bothPatched = patchedFirst == ["@rpath/Bar.framework/X"] && patchedSecond == ["@rpath/Bar.framework/X"]
         check("fat patched in both slices", bothPatched)
         check("fat first slice arm64", KDMachO.principalArchitectureIsArm64(in: fatData))
 
