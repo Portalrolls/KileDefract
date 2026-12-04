@@ -1,0 +1,4 @@
+module KDZlib [system] {
+    header "zlib_shim.h"
+    export *
+}

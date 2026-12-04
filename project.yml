@@ -1,0 +1,83 @@
+name: KileDefract
+options:
+  bundleIdPrefix: dev.kiledefract
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    OTHER_LDFLAGS: "$(inherited) -lz"
+    GENERATE_INFOPLIST_FILE: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    SWIFT_EMIT_LOC_STRINGS: "NO"
+
+targets:
+  KileDefract:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+        excludes:
+          - "Core/Zip/include/*"
+      - path: Features
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kiledefract.container
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/Sources/Core/Zip/include"
+        ENABLE_PREVIEWS: "NO"
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleDisplayName: KileDefract
+        CFBundlePackageType: APPL
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities: [arm64]
+        ITSAppUsesNonExemptEncryption: false
+        LSSupportsOpeningDocumentsInPlace: false
+        NSPhotoLibraryAddUsageDescription: "Saves generated images to your photo library."
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: dev.kiledefract.ipa
+            UTTypeDescription: iOS App Package
+            UTTypeConformsTo: [com.pkware.zip-archive]
+            UTTypeTagSpecification:
+              public.filename-extension: [ipa]
+          - UTTypeIdentifier: com.android.package-archive
+            UTTypeDescription: Android Package
+            UTTypeConformsTo: [com.pkware.zip-archive]
+            UTTypeTagSpecification:
+              public.filename-extension: [apk]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: iOS App Package
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [dev.kiledefract.ipa, com.apple.itunes.ipa, com.pkware.zip-archive]
+          - CFBundleTypeName: Android Package
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.android.package-archive]
+
+schemes:
+  KileDefract:
+    build:
+      targets:
+        KileDefract: all
+    run:
+      config: Debug
