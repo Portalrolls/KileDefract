@@ -197,15 +197,18 @@ public final class KDZipReader {
             guard Self.le32(fixed, 0) == 0x02014B50 else {
                 throw KDZipError.corruptEntry("bad central entry at \(cursor)")
             }
-            let flags = Self.le16(fixed, 4)
+            // Central directory header layout (differs from the local header!):
+            // flags@8, method@10, crc@16, compressed@20, uncompressed@24,
+            // nameLength@28, extraLength@30, localHeaderOffset@42.
+            let flags = Self.le16(fixed, 8)
             if flags & 0x0001 != 0 { throw KDZipError.encrypted }
-            let method = Self.le16(fixed, 6)
-            let crc = Self.le32(fixed, 12)
-            var compressedSize = UInt64(Self.le32(fixed, 16))
-            var uncompressedSize = UInt64(Self.le32(fixed, 20))
-            let nameLength = Int(Self.le16(fixed, 22))
-            let extraLength = Int(Self.le16(fixed, 24))
-            var localOffset = UInt64(Self.le32(fixed, 36))
+            let method = Self.le16(fixed, 10)
+            let crc = Self.le32(fixed, 16)
+            var compressedSize = UInt64(Self.le32(fixed, 20))
+            var uncompressedSize = UInt64(Self.le32(fixed, 24))
+            let nameLength = Int(Self.le16(fixed, 28))
+            let extraLength = Int(Self.le16(fixed, 30))
+            var localOffset = UInt64(Self.le32(fixed, 42))
 
             let entryFootprint = UInt64(46 + nameLength + extraLength)
             guard cursor + entryFootprint <= total else { throw KDZipError.truncated }
